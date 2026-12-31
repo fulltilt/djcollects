@@ -72,8 +72,41 @@ export const categories: Category[] = [
   },
 ];
 
-// Example listing: verify set details and set your own price before launch.
 export const products: Product[] = [
+  {
+    id: "aura-seeker-booster-box",
+    slug: "aura-seeker-booster-box",
+    kind: "sealed",
+    name: "Aura Seeker Booster Box",
+    tagline: "Japanese MEGA expansion. Factory sealed.",
+    description: [
+      "A factory-sealed Japanese booster box from the Aura Seeker MEGA expansion.",
+      "Sourced from Japan and packed with care.",
+    ],
+    priceCents: 6500,
+    categorySlug: "booster-boxes",
+    images: [
+      {
+        src: "/upcoming/m7-aura-seeker-pack.webp",
+        alt: "Aura Seeker Japanese Pokémon TCG booster pack",
+      },
+    ],
+    features: [
+      "Japanese MEGA expansion M7",
+      "Factory sealed",
+      "Ships in 1–2 business days",
+    ],
+    maxPerOrder: 2,
+    maxPerCustomer: 2,
+    sealed: {
+      setName: "Aura Seeker",
+      setCode: "M7",
+      language: "Japanese",
+      releaseDate: "TBD",
+      packsPerBox: 30,
+      cardsPerPack: 5,
+    },
+  },
   {
     id: "storm-emeralda-booster-box",
     slug: "storm-emeralda-booster-box",
@@ -84,7 +117,7 @@ export const products: Product[] = [
       "A factory-sealed Japanese booster box of Storm Emeralda. Every box is sourced from trusted distributors in Japan and inspected on arrival.",
       "Boxes ship with the original Pokémon Company shrink wrap intact.",
     ],
-    priceCents: 10000,
+    priceCents: 6500,
     categorySlug: "booster-boxes",
     images: [
       {
