@@ -138,6 +138,13 @@ const migrations: ((db: DB) => void)[] = [
       );
     }
   },
+  (db) => {
+    db.exec(`
+      ALTER TABLE subscribers
+      ADD COLUMN welcome_number INTEGER
+      CHECK (welcome_number IS NULL OR welcome_number BETWEEN 0 AND 256)
+    `);
+  },
 ];
 
 function migrate(db: DB) {

@@ -36,7 +36,9 @@ Keep the server's `.env.production` file private and make sure the Compose servi
 
 Open `/admin` on the live site and enter the server's `ADMIN_TOKEN` to view, add, edit, or remove addresses. The token is kept in page memory only; re-enter it after refreshing or reopening the page. Public signups are saved to SQLite, trigger a notification to `NOTIFY_EMAIL`, and receive a welcome email through the same SMTP account. Welcome email is sent only when an address is first added through the public signup form; repeated signups and addresses added from the admin portal do not send another welcome message.
 
-For production, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `NOTIFY_EMAIL` in `.env.production`. The configured sender must be authorized by the SMTP provider. If SMTP is not configured, subscribers are still saved, but emails are skipped and a warning is logged.
+For production, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `NOTIFY_EMAIL` in `.env.production`. The configured sender must be authorized by the SMTP provider. Set a long, stable `UNSUBSCRIBE_SECRET` there to sign unsubscribe links; if omitted, `ADMIN_TOKEN` is used as the signing key. Keep the unsubscribe secret unchanged so existing email links keep working. If SMTP is not configured, subscribers are still saved, but emails are skipped and a warning is logged.
+
+Each new public signup gets a random number from 0 through 256, saved on the subscriber record and included in the welcome email and your signup notification. View it in the “Welcome number” column at `/admin` or in the subscriber CSV export. Existing subscribers show “Not saved” because their earlier numbers were not stored. Welcome emails also include a signed unsubscribe link. Opening the link displays a confirmation page; the address is removed only after the recipient confirms.
 
 ## Where things live
 
@@ -55,7 +57,14 @@ For production, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `M
 ## Before launch
 
 - Set `ALWAYS_SHOW = false` in `src/components/EmailPopup.tsx` (currently on for testing).
-- Back up `data/store.db` regularly (e.g. `sqlite3 data/store.db ".backup backup.db"`). For multiple servers or serverless hosts, move to Postgres.
+- There is no automated database backup script. For a local database, use `sqlite3 data/store.db ".backup backup.db"`. To manually back up the live Docker database to a file beside the project directory, run these from the server's project directory:
+
+	```bash
+	docker compose exec -T app node -e 'const db = require("better-sqlite3")("/var/lib/store/store.db"); db.backup("/tmp/store-backup.db").then(() => { db.close(); console.log("Backup complete"); });'
+	docker compose cp app:/tmp/store-backup.db ../store-backup.db
+	```
+
+	Copy the backup off the server and store it securely. For multiple servers or serverless hosts, move to Postgres.
 - Sync subscribers to an email provider (Resend, Mailchimp, Klaviyo…) to actually send campaigns.
 - Extend fulfillment in the Stripe webhook (confirmation email, decrement stock). Paid orders are already saved.
 - Enable Stripe Tax and configure shipping rates if needed.

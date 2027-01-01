@@ -4,20 +4,27 @@ export type Subscriber = {
   email: string;
   source: string;
   createdAt: string;
+  welcomeNumber: number | null;
 };
 
 export function listSubscribers(): Subscriber[] {
   return getDb()
     .prepare(
-      "SELECT email, source, created_at AS createdAt FROM subscribers ORDER BY id",
+      "SELECT email, source, created_at AS createdAt, welcome_number AS welcomeNumber FROM subscribers ORDER BY id",
     )
     .all() as Subscriber[];
 }
 
-export function addSubscriber(email: string, source: string) {
+export function addSubscriber(
+  email: string,
+  source: string,
+  welcomeNumber: number | null = null,
+) {
   const result = getDb()
-    .prepare("INSERT OR IGNORE INTO subscribers (email, source) VALUES (?, ?)")
-    .run(email, source);
+    .prepare(
+      "INSERT OR IGNORE INTO subscribers (email, source, welcome_number) VALUES (?, ?, ?)",
+    )
+    .run(email, source, welcomeNumber);
   return { created: result.changes > 0 };
 }
 

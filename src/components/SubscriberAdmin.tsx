@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 
-type Subscriber = { email: string; source: string; createdAt: string };
+type Subscriber = {
+  email: string;
+  source: string;
+  createdAt: string;
+  welcomeNumber: number | null;
+};
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 export function SubscriberAdmin() {
@@ -193,10 +198,11 @@ export function SubscriberAdmin() {
         <output className="block py-3 text-sm text-stone-700">{message}</output>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-stone-300 text-xs uppercase tracking-wider text-stone-600">
               <th className="py-3 pr-4 font-semibold">Email</th>
+              <th className="py-3 pr-4 font-semibold">Welcome number</th>
               <th className="py-3 pr-4 font-semibold">Source</th>
               <th className="py-3 pr-4 font-semibold">Joined</th>
               <th className="py-3 text-right font-semibold">Actions</th>
@@ -243,6 +249,11 @@ export function SubscriberAdmin() {
                     subscriber.email
                   )}
                 </td>
+                <td className="py-3 pr-4 font-semibold tabular-nums">
+                  {subscriber.welcomeNumber === null
+                    ? "Not saved"
+                    : `#${subscriber.welcomeNumber}`}
+                </td>
                 <td className="py-3 pr-4">{subscriber.source}</td>
                 <td className="py-3 pr-4">
                   {new Date(subscriber.createdAt).toLocaleDateString()}
@@ -277,7 +288,7 @@ export function SubscriberAdmin() {
             ))}
             {!subscribers.length && !loading && (
               <tr>
-                <td colSpan={4} className="py-10 text-center text-stone-600">
+                <td colSpan={5} className="py-10 text-center text-stone-600">
                   No subscribers yet.
                 </td>
               </tr>

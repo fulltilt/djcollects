@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { randomInt } from "node:crypto";
 import { notifyNewSubscriber, sendWelcomeEmail } from "@/lib/mailer";
 import { addSubscriber, normalizeEmail } from "@/lib/subscribers";
 
@@ -30,12 +31,13 @@ export async function POST(request: Request) {
       : "unknown";
 
   try {
-    const { created } = addSubscriber(email, source);
+    const welcomeNumber = randomInt(0, 257);
+    const { created } = addSubscriber(email, source, welcomeNumber);
     if (created) {
       after(async () => {
         const results = await Promise.allSettled([
-          notifyNewSubscriber(email, source),
-          sendWelcomeEmail(email),
+          notifyNewSubscriber(email, source, welcomeNumber),
+          sendWelcomeEmail(email, welcomeNumber),
         ]);
         for (const result of results) {
           if (result.status === "rejected") {
