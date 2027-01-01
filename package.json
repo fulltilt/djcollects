@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "subscribers": "node --env-file=.env.dashboard scripts/subscribers-dashboard.mjs"
+    "subscribers": "node --env-file=.env.dashboard scripts/subscribers-dashboard.mjs",
+    "backup:db": "node scripts/backup-database.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

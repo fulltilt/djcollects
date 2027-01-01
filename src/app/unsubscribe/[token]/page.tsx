@@ -37,7 +37,9 @@ async function UnsubscribeContent({
         DJCollects
       </p>
       <h1 className="mt-3 text-3xl font-semibold">
-        {valid ? "Unsubscribe from email updates" : "This unsubscribe link is invalid"}
+        {valid
+          ? "Unsubscribe from email updates"
+          : "This unsubscribe link is invalid"}
       </h1>
       {valid ? (
         <>
@@ -56,7 +58,8 @@ async function UnsubscribeContent({
         </>
       ) : (
         <p className="mt-4 text-stone-600">
-          The link may be incomplete or altered. Contact support if you need help.
+          The link may be incomplete or altered. Contact support if you need
+          help.
         </p>
       )}
     </section>

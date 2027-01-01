@@ -36,6 +36,7 @@ yarn-error.log*
 
 # local subscriber store
 /data
+/backups/
 
 # vercel
 .vercel

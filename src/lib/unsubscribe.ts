@@ -3,7 +3,8 @@ import { normalizeEmail } from "@/lib/subscribers";
 
 function getSecret() {
   const secret = process.env.UNSUBSCRIBE_SECRET || process.env.ADMIN_TOKEN;
-  if (!secret) throw new Error("UNSUBSCRIBE_SECRET or ADMIN_TOKEN must be configured");
+  if (!secret)
+    throw new Error("UNSUBSCRIBE_SECRET or ADMIN_TOKEN must be configured");
   return secret;
 }
 
