@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { notifyNewSubscriber } from "@/lib/mailer";
+import { notifyNewSubscriber, sendWelcomeEmail } from "@/lib/mailer";
 import { addSubscriber, normalizeEmail } from "@/lib/subscribers";
 
 const SOURCES = new Set(["popup", "footer", "home"]);
@@ -32,11 +32,17 @@ export async function POST(request: Request) {
   try {
     const { created } = addSubscriber(email, source);
     if (created) {
-      after(() =>
-        notifyNewSubscriber(email, source).catch((err) =>
-          console.error("Failed to send signup notification", err),
-        ),
-      );
+      after(async () => {
+        const results = await Promise.allSettled([
+          notifyNewSubscriber(email, source),
+          sendWelcomeEmail(email),
+        ]);
+        for (const result of results) {
+          if (result.status === "rejected") {
+            console.error("Failed to send signup email", result.reason);
+          }
+        }
+      });
     }
   } catch (err) {
     console.error("Failed to save subscriber", err);

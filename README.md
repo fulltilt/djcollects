@@ -18,6 +18,26 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 Test card: `4242 4242 4242 4242`, any future date, any CVC.
 
+## Update the live site
+
+The production site runs in Docker Compose on the server. Connect to the server over the VPN, then run these commands from the project directory:
+
+```bash
+git pull origin main
+docker compose up -d --build app
+docker compose logs -f app
+```
+
+The build replaces the running app container with the updated version. The SQLite database is stored in the persistent `store_data` volume and is kept during this update. Do not add `-v` to `docker compose down` or run `docker compose down -v`, because that removes the database volume.
+
+Keep the server's `.env.production` file private and make sure the Compose service loads it. It should contain the live Stripe settings, a strong `ADMIN_TOKEN`, `NEXT_PUBLIC_SITE_URL`, and the SMTP settings below. Never commit this file.
+
+## Subscribers and email
+
+Open `/admin` on the live site and enter the server's `ADMIN_TOKEN` to view, add, edit, or remove addresses. The token is kept in page memory only; re-enter it after refreshing or reopening the page. Public signups are saved to SQLite, trigger a notification to `NOTIFY_EMAIL`, and receive a welcome email through the same SMTP account. Welcome email is sent only when an address is first added through the public signup form; repeated signups and addresses added from the admin portal do not send another welcome message.
+
+For production, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `NOTIFY_EMAIL` in `.env.production`. The configured sender must be authorized by the SMTP provider. If SMTP is not configured, subscribers are still saved, but emails are skipped and a warning is logged.
+
 ## Where things live
 
 | What                      | Where                                                                                |

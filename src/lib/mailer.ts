@@ -49,3 +49,19 @@ export async function notifyNewSubscriber(email: string, source: string) {
     ].join("\n"),
   });
 }
+
+export async function sendWelcomeEmail(email: string) {
+  await sendMail({
+    to: email,
+    subject: "Welcome to the DJCollects list",
+    text: [
+      "Thanks for joining the DJCollects email list.",
+      "",
+      "We'll send occasional updates about Japanese Pokémon TCG releases, restocks, and news.",
+      "",
+      "You can unsubscribe anytime by replying to this email.",
+      "",
+      "DJCollects",
+    ].join("\n"),
+  });
+}
